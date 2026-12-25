@@ -13,3 +13,5 @@ outputs/
 *.db
 *.db-shm
 *.db-wal
+
+backend/Python Notebook/

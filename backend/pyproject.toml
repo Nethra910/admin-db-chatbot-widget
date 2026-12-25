@@ -5,6 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.168.3",
     "gradio>=6.34.0",
+    "grandalf>=0.8",
     "httpx>=0.29.0",
     "langchain>=1.7.1",
     "langchain-community>=0.4.2",

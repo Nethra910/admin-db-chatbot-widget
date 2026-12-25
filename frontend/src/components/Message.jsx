@@ -2,26 +2,40 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 // Tailwind resets default HTML styles, so Markdown elements are styled here.
+const style =
+  (Tag, className) =>
+  ({ node, ...props }) => <Tag {...props} className={className} />;
+
 const markdownStyles = {
-  p: ({ node, ...props }) => <p className="my-1" {...props} />,
-  ul: ({ node, ...props }) => <ul className="my-1 list-disc pl-5" {...props} />,
-  ol: ({ node, ...props }) => (
-    <ol className="my-1 list-decimal pl-5" {...props} />
+  h1: style("h2", "mb-2 mt-4 text-lg font-semibold first:mt-0"),
+  h2: style("h3", "mb-2 mt-4 text-base font-semibold first:mt-0"),
+  h3: style("h4", "mb-1 mt-3 font-semibold first:mt-0"),
+  p: style("p", "my-2 first:mt-0 last:mb-0"),
+  ul: style("ul", "my-2 list-disc space-y-1 pl-5"),
+  ol: style("ol", "my-2 list-decimal space-y-1 pl-5"),
+  a: style(
+    "a",
+    "font-medium text-indigo-700 dark:text-indigo-300 underline underline-offset-2 transition-colors hover:text-indigo-900 dark:hover:text-indigo-200",
   ),
-  table: ({ node, ...props }) => (
-    <table className="my-2 border-collapse" {...props} />
+  code: style(
+    "code",
+    "rounded bg-gray-200 dark:bg-gray-700 px-1 py-0.5 font-mono text-[13px]",
   ),
-  th: ({ node, ...props }) => (
-    <th className="border border-slate-300 px-3 py-1 text-left" {...props} />
+  table: style(
+    "table",
+    "my-3 border-collapse bg-white dark:bg-gray-900 text-sm leading-6",
   ),
-  td: ({ node, ...props }) => (
-    <td className="border border-slate-300 px-3 py-1" {...props} />
+  th: style(
+    "th",
+    "border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 px-3 py-1.5 text-left font-semibold",
   ),
-  pre: ({ node, ...props }) => (
-    <pre
-      className="my-2 overflow-x-auto rounded-lg bg-slate-100 p-3 text-sm"
-      {...props}
-    />
+  td: style(
+    "td",
+    "border border-gray-200 dark:border-gray-800 px-3 py-1.5 tabular-nums",
+  ),
+  pre: style(
+    "pre",
+    "my-3 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-3 text-[13px] leading-5 [&_code]:bg-transparent [&_code]:p-0",
   ),
 };
 
@@ -31,9 +45,25 @@ export default function Message({ role, content }) {
     return (
       <p
         role={role === "error" ? "alert" : "status"}
-        className={`text-center text-sm ${role === "error" ? "text-red-700" : "text-slate-500"}`}
+        className={
+          role === "error"
+            ? "rounded-lg border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-3 py-2 text-center text-sm text-red-800 dark:text-red-200"
+            : "text-center text-sm text-gray-500 dark:text-gray-400"
+        }
       >
         {content}
+        {role === "status" && (
+          <span aria-hidden="true" className="ml-2 inline-flex gap-1">
+            {["", "[animation-delay:150ms]", "[animation-delay:300ms]"].map(
+              (delay) => (
+                <span
+                  key={delay}
+                  className={`size-1.5 animate-bounce rounded-full bg-current motion-reduce:animate-none ${delay}`}
+                />
+              ),
+            )}
+          </span>
+        )}
       </p>
     );
   }
@@ -42,10 +72,10 @@ export default function Message({ role, content }) {
   return (
     <div
       data-role={role}
-      className={`max-w-[85%] shrink-0 overflow-x-auto rounded-xl px-4 py-2 ${
+      className={`transition duration-300 ease-out motion-reduce:transition-none starting:translate-y-2 starting:opacity-0 max-w-[90%] shrink-0 overflow-x-auto break-words rounded-2xl px-4 py-3 text-[15px] leading-7 sm:max-w-[85%] ${
         mine
-          ? "self-end whitespace-pre-wrap bg-blue-600 text-white"
-          : "self-start bg-white shadow-sm"
+          ? "self-end whitespace-pre-wrap rounded-br-md bg-indigo-600 text-white"
+          : "self-start rounded-bl-md bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100"
       }`}
     >
       {mine ? (

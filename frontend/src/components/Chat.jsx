@@ -11,6 +11,8 @@ export default function Chat({
   onBusyChange,
   onSaved,
   onDeleted,
+  dark,
+  onToggleTheme,
 }) {
   const [messages, setMessages] = useState([]);
   const [pending, setPending] = useState(null);
@@ -22,6 +24,7 @@ export default function Chat({
   const controller = useRef(null);
   const partial = useRef("");
   const bottom = useRef(null);
+  const composer = useRef(null);
 
   async function loadHistory() {
     try {
@@ -132,60 +135,121 @@ export default function Chat({
     }
   }
 
+  // The streaming answer shares a key with the final one, so it animates only once.
+  const shown = streaming
+    ? [...messages, { role: "assistant", content: streaming }]
+    : messages;
+
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-3 p-4">
-      <header className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-semibold">Admin Database Assistant</h1>
-        {messages.length > 0 && (
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-white dark:bg-gray-950">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6">
+        <h1 className="min-w-0 truncate text-sm font-semibold tracking-tight sm:text-base">
+          Admin Database Assistant
+        </h1>
+        <div className="flex shrink-0 items-center gap-1">
+          {messages.length > 0 && (
+            <button
+              onClick={handleDelete}
+              disabled={busy || loading}
+              className="shrink-0 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 dark:hover:text-red-400 disabled:opacity-50 cursor-pointer transition active:scale-95 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default"
+            >
+              Delete chat
+            </button>
+          )}
           <button
-            onClick={handleDelete}
-            disabled={busy || loading}
-            className="rounded-lg px-3 py-1 text-sm text-red-700 hover:bg-red-100 disabled:opacity-50"
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+            title={dark ? "Switch to light mode" : "Switch to dark mode"}
+            className="grid size-9 place-items-center rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition active:scale-95 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
           >
-            Delete chat
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="size-5"
+            >
+              {dark ? (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />
+                </>
+              ) : (
+                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+              )}
+            </svg>
           </button>
-        )}
+        </div>
       </header>
 
-      <section className="flex flex-1 flex-col gap-3 overflow-y-auto">
-        {loading && <Message role="status" content="Loading history…" />}
-        {!loading && !messages.length && (
-          <Message role="status" content="Ask a question about your data." />
-        )}
-        {messages.map((m, i) => (
-          <Message key={i} role={m.role} content={m.content} />
-        ))}
-        {streaming && <Message role="assistant" content={streaming} />}
-        {pending && (
-          <ApprovalCard
-            threadId={threadId}
-            approval={pending}
-            busy={busy}
-            onStart={start}
-            onResult={handleResult}
-            onError={(e) => handleError(e, { sending: false })}
-          />
-        )}
-        {status && <Message role="status" content={status} />}
-        <div ref={bottom} />
+      <section className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-6">
+        <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-4 py-6">
+          {loading && <Message role="status" content="Loading history…" />}
+          {!loading && !messages.length && (
+            <div className="transition-opacity duration-500 starting:opacity-0 motion-reduce:transition-none my-auto flex flex-col items-center gap-2 text-center">
+              <h2 className="text-2xl font-semibold tracking-tight">Hello</h2>
+              <p
+                role="status"
+                className="text-base leading-7 text-gray-600 dark:text-gray-400"
+              >
+                Ask a question about your data.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  composer.current.querySelector("textarea").focus()
+                }
+                className="mt-3 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 dark:active:bg-gray-700 disabled:opacity-50 cursor-pointer transition active:scale-95 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default"
+              >
+                Get started
+              </button>
+            </div>
+          )}
+          {shown.map((m, i) => (
+            <Message key={i} role={m.role} content={m.content} />
+          ))}
+          {pending && (
+            <ApprovalCard
+              threadId={threadId}
+              approval={pending}
+              busy={busy}
+              onStart={start}
+              onResult={handleResult}
+              onError={(e) => handleError(e, { sending: false })}
+            />
+          )}
+          {status && <Message role="status" content={status} />}
+          <div ref={bottom} />
+        </div>
       </section>
 
-      {error && <Message role="error" content={error} />}
-
-      <ChatInput
-        threadId={threadId}
-        busy={busy}
-        onStop={() => controller.current.abort()}
-        disabled={busy || loading || !!pending}
-        placeholder={
-          pending
-            ? "Approve or reject the request first"
-            : "Ask about your data"
-        }
-        onStart={handleSend}
-        onResult={handleResult}
-        onError={(e) => handleError(e, { sending: true })}
-      />
+      <div
+        ref={composer}
+        className="shrink-0 border-t border-gray-200 dark:border-gray-800 px-4 py-3 sm:px-6 sm:py-4"
+      >
+        {error && (
+          <div className="mx-auto mb-3 w-full max-w-3xl">
+            <Message role="error" content={error} />
+          </div>
+        )}
+        <ChatInput
+          threadId={threadId}
+          busy={busy}
+          onStop={() => controller.current.abort()}
+          disabled={busy || loading || !!pending}
+          placeholder={
+            pending
+              ? "Approve or reject the request first"
+              : "Ask about your data"
+          }
+          onStart={handleSend}
+          onResult={handleResult}
+          onError={(e) => handleError(e, { sending: true })}
+        />
+      </div>
     </main>
   );
 }

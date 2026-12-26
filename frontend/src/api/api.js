@@ -1,9 +1,17 @@
 import axios from "axios";
 
-// Always use "/api" so requests go through vite.config.js proxy and get X-API-Key
+const isDev = import.meta.env.DEV;
+const backendUrl = (import.meta.env.VITE_BACKEND_URL || "").replace(/\/$/, "");
+const apiKey = import.meta.env.VITE_ADMIN_API_KEY || "";
+
+// Locally: use "/api" so vite.config.js proxy forwards requests and injects X-API-Key.
+// Production (Render): call VITE_BACKEND_URL directly and attach X-API-Key header.
 const api = axios.create({
-  baseURL: "/api",
-  headers: { "Content-Type": "application/json" },
+  baseURL: isDev ? "/api" : backendUrl,
+  headers: {
+    "Content-Type": "application/json",
+    ...(!isDev && apiKey ? { "X-API-Key": apiKey } : {}),
+  },
 });
 
 export async function getHistory(threadId) {

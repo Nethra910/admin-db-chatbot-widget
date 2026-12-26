@@ -10,11 +10,11 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         "/api": {
-          target: env.BACKEND_URL,
+          target: env.VITE_BACKEND_URL,
           changeOrigin: true,
           secure: false,
           rewrite: (path) => path.replace(/^\/api/, ""),
-          headers: { "X-API-Key": env.ADMIN_API_KEY ?? "" },
+          headers: { "X-API-Key": env.VITE_ADMIN_API_KEY ?? "" },
         },
       },
     },

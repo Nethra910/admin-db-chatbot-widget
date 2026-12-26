@@ -13,6 +13,7 @@ export default function Chat({
   onDeleted,
   dark,
   onToggleTheme,
+  onOpenMenu,
 }) {
   const [messages, setMessages] = useState([]);
   const [pending, setPending] = useState(null);
@@ -137,13 +138,21 @@ export default function Chat({
 
   // The streaming answer shares a key with the final one, so it animates only once.
   const shown = streaming
-    ? [...messages, { role: "assistant", content: streaming }]
+    ? [...messages, { role: "assistant", content: streaming, streaming: true }]
     : messages;
 
   return (
-    <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-white dark:bg-gray-950">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gray-200 dark:border-gray-800 px-4 sm:px-6">
-        <h1 className="min-w-0 truncate text-sm font-semibold tracking-tight sm:text-base">
+    <main className="flex min-h-0 min-w-0 flex-1 flex-col bg-white dark:bg-[#0a0f18]">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gray-200 dark:border-slate-800 px-4 sm:px-6">
+        <button
+          type="button"
+          onClick={onOpenMenu}
+          aria-label="Open menu"
+          className="-ml-2 size-10 shrink-0 cursor-pointer rounded-lg text-xl transition duration-150 hover:bg-gray-100 active:scale-[0.98] motion-reduce:transition-none lg:hidden dark:hover:bg-slate-800"
+        >
+          ☰
+        </button>
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight sm:text-base">
           Admin Database Assistant
         </h1>
         <div className="flex shrink-0 items-center gap-1">
@@ -151,7 +160,7 @@ export default function Chat({
             <button
               onClick={handleDelete}
               disabled={busy || loading}
-              className="shrink-0 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 dark:hover:text-red-400 disabled:opacity-50 cursor-pointer transition active:scale-95 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default"
+              className="shrink-0 rounded-lg px-2 py-1.5 text-sm font-medium text-gray-600 dark:text-slate-400 hover:bg-red-50 dark:hover:bg-red-950 hover:text-red-700 dark:hover:text-red-400 disabled:opacity-50 cursor-pointer transition duration-150 active:scale-[0.98] disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-teal-400 disabled:cursor-default"
             >
               Delete chat
             </button>
@@ -161,7 +170,7 @@ export default function Chat({
             onClick={onToggleTheme}
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             title={dark ? "Switch to light mode" : "Switch to dark mode"}
-            className="grid size-9 place-items-center rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer transition active:scale-95 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            className="grid size-9 place-items-center rounded-lg text-gray-600 dark:text-slate-400 hover:bg-gray-100 dark:hover:bg-slate-800 cursor-pointer transition duration-150 active:scale-[0.98] disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-teal-400"
           >
             <svg
               aria-hidden="true"
@@ -172,14 +181,16 @@ export default function Chat({
               strokeLinecap="round"
               className="size-5"
             >
-              {dark ? (
-                <>
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />
-                </>
-              ) : (
-                <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-              )}
+              <g
+                className={`origin-center transition duration-300 motion-reduce:transition-none ${dark ? "rotate-0 opacity-100" : "-rotate-90 opacity-0"}`}
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />
+              </g>
+              <path
+                className={`origin-center transition duration-300 motion-reduce:transition-none ${dark ? "rotate-90 opacity-0" : "rotate-0 opacity-100"}`}
+                d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"
+              />
             </svg>
           </button>
         </div>
@@ -189,27 +200,36 @@ export default function Chat({
         <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col gap-4 py-6">
           {loading && <Message role="status" content="Loading history…" />}
           {!loading && !messages.length && (
-            <div className="transition-opacity duration-500 starting:opacity-0 motion-reduce:transition-none my-auto flex flex-col items-center gap-2 text-center">
-              <h2 className="text-2xl font-semibold tracking-tight">Hello</h2>
+            <div className="my-auto flex flex-col items-center gap-2 text-center">
+              <h2 className="transition-opacity duration-500 starting:opacity-0 motion-reduce:transition-none text-2xl font-semibold tracking-tight">
+                Hello
+              </h2>
               <p
                 role="status"
-                className="text-base leading-7 text-gray-600 dark:text-gray-400"
+                className="transition-opacity duration-500 starting:opacity-0 motion-reduce:transition-none delay-150 motion-reduce:delay-0 text-base leading-7 text-gray-600 dark:text-slate-400"
               >
                 Ask a question about your data.
               </p>
-              <button
-                type="button"
-                onClick={() =>
-                  composer.current.querySelector("textarea").focus()
-                }
-                className="mt-3 px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm font-semibold text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 active:bg-gray-200 dark:active:bg-gray-700 disabled:opacity-50 cursor-pointer transition active:scale-95 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default"
-              >
-                Get started
-              </button>
+              <div className="transition-opacity duration-500 starting:opacity-0 motion-reduce:transition-none delay-300 motion-reduce:delay-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    composer.current.querySelector("textarea").focus()
+                  }
+                  className="mt-3 px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold text-gray-800 dark:text-slate-50 hover:bg-gray-100 dark:hover:bg-slate-800 active:bg-gray-200 dark:active:bg-slate-700 disabled:opacity-50 cursor-pointer transition duration-150 active:scale-[0.98] disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 dark:focus-visible:outline-teal-400 disabled:cursor-default"
+                >
+                  Get started
+                </button>
+              </div>
             </div>
           )}
           {shown.map((m, i) => (
-            <Message key={i} role={m.role} content={m.content} />
+            <Message
+              key={i}
+              role={m.role}
+              content={m.content}
+              streaming={m.streaming}
+            />
           ))}
           {pending && (
             <ApprovalCard
@@ -228,7 +248,7 @@ export default function Chat({
 
       <div
         ref={composer}
-        className="shrink-0 border-t border-gray-200 dark:border-gray-800 px-4 py-3 sm:px-6 sm:py-4"
+        className="shrink-0 border-t border-gray-200 dark:border-slate-800 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 dark:bg-slate-900"
       >
         {error && (
           <div className="mx-auto mb-3 w-full max-w-3xl">

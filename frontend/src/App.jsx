@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Chat from "./components/Chat.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 
@@ -24,6 +24,19 @@ export default function App() {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const close = (e) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+
+  function openThread(next) {
+    setThread(next);
+    setMenuOpen(false);
+  }
+
   function toggleTheme() {
     setDark(!dark);
     try {
@@ -38,13 +51,20 @@ export default function App() {
     setRefreshKey((n) => n + 1);
   }
   return (
-    <div className="flex h-dvh overflow-hidden bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 antialiased">
+    <div className="flex h-dvh overflow-hidden bg-white text-gray-900 dark:bg-[#0a0f18] dark:text-slate-50 antialiased">
+      <div
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+        className={`fixed inset-0 z-20 bg-black/50 transition-opacity duration-200 ease-out motion-reduce:transition-none lg:hidden ${menuOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      />
       <Sidebar
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
         activeId={thread.id}
         disabled={busy}
         refreshKey={refreshKey}
-        onSelect={(id) => setThread({ id, isNew: false })}
-        onNew={() => setThread(newThread())}
+        onSelect={(id) => openThread({ id, isNew: false })}
+        onNew={() => openThread(newThread())}
         onDeleted={handleDeleted}
       />
       {/* key: each thread starts with fresh state */}
@@ -54,6 +74,7 @@ export default function App() {
         isNew={thread.isNew}
         dark={dark}
         onToggleTheme={toggleTheme}
+        onOpenMenu={() => setMenuOpen(true)}
         onBusyChange={setBusy}
         onSaved={() => setRefreshKey((n) => n + 1)}
         onDeleted={handleDeleted}

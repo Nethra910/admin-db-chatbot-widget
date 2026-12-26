@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+/* exact brand colours, plus the streaming cursor blink */
+@theme {
+  --color-slate-50: #f8fafc;
+  --color-slate-400: #94a3b8;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #111827;
+  --color-teal-400: #2dd4bf;
+  --color-amber-500: #d97706;
+  --animate-blink: blink 1s step-end infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
 /* dark: utilities follow the .dark class set by the toggle */
 @custom-variant dark (&:where(.dark, .dark *));
 
